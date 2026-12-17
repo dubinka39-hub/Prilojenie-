@@ -1,0 +1,28 @@
+* { box-sizing: border-box; }
+:root { font-family: Inter, Arial, sans-serif; color: #172033; background: #f3f6fb; }
+body { margin: 0; min-height: 100vh; }
+.container { width: min(920px, calc(100% - 32px)); margin: 48px auto; }
+header { margin-bottom: 26px; }
+.eyebrow { color: #5268c8; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; }
+h1 { margin: 10px 0 8px; font-size: clamp(30px, 5vw, 42px); letter-spacing: -1.2px; }
+.subtitle { margin: 0; color: #657087; font-size: 16px; }
+.panel { background: white; border: 1px solid #e4e9f2; border-radius: 18px; padding: 26px; margin: 18px 0; box-shadow: 0 8px 28px rgba(28, 44, 80, .05); }
+h2 { margin: 0 0 20px; font-size: 20px; }
+form { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+label { display: flex; flex-direction: column; gap: 8px; color: #4b566c; font-size: 14px; font-weight: 600; }
+input { width: 100%; padding: 13px 14px; border: 1px solid #dce2ed; border-radius: 10px; font-size: 16px; color: #172033; outline: none; }
+input:focus { border-color: #6678d8; box-shadow: 0 0 0 3px rgba(102,120,216,.12); }
+button { grid-column: 1 / -1; border: 0; border-radius: 10px; padding: 15px; background: #5268c8; color: white; font-size: 15px; font-weight: 700; cursor: pointer; }
+button:hover { background: #4056b6; }
+.hint, .placeholder { color: #7a8497; font-size: 13px; margin: 16px 0 0; }
+.metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.metric { background: #f6f8fc; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 9px; }
+.metric span { color: #69758b; font-size: 13px; }
+.metric strong { font-size: 21px; overflow-wrap: anywhere; }
+.metric.highlight { background: #eef1ff; }
+.metric.highlight strong { color: #4056b6; }
+.status { margin: 18px 0 0; font-weight: 700; }
+.error { color: #b42318; background: #fff1f0; border-radius: 10px; padding: 12px; }
+footer { display: flex; justify-content: space-between; gap: 12px; color: #818ba0; font-size: 12px; padding: 10px 2px; }
+footer a { color: #5268c8; text-decoration: none; font-weight: 700; }
+@media (max-width: 620px) { .container { margin: 28px auto; } .panel { padding: 20px; } form, .metrics { grid-template-columns: 1fr; } footer { flex-direction: column; } }

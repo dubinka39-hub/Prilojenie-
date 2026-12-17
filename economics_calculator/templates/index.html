@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Экономический калькулятор</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main class="container">
+        <header>
+            <div class="eyebrow">УЧЕБНЫЙ ПРОЕКТ · PYTHON + FASTAPI</div>
+            <h1>Экономический калькулятор</h1>
+            <p class="subtitle">Оцените финансовый результат и точку безубыточности предприятия.</p>
+        </header>
+
+        <section class="panel">
+            <h2>Исходные данные</h2>
+            <form id="calc-form">
+                <label>Цена за единицу продукции, ₽
+                    <input type="number" id="price" min="0.01" step="0.01" value="500" required>
+                </label>
+                <label>Количество проданных единиц, шт.
+                    <input type="number" id="quantity" min="1" step="1" value="100" required>
+                </label>
+                <label>Переменные затраты на единицу, ₽
+                    <input type="number" id="variable" min="0" step="0.01" value="250" required>
+                </label>
+                <label>Постоянные затраты за период, ₽
+                    <input type="number" id="fixed" min="0" step="0.01" value="15000" required>
+                </label>
+                <button type="submit">Рассчитать показатели</button>
+            </form>
+            <p class="hint">Пример заполнен демонстрационными значениями — их можно изменить.</p>
+        </section>
+
+        <section class="panel results" id="results" aria-live="polite">
+            <h2>Результаты расчёта</h2>
+            <p class="placeholder">Заполните данные и нажмите «Рассчитать показатели».</p>
+            <div id="result-content" hidden>
+                <div class="metrics">
+                    <div class="metric"><span>Выручка</span><strong id="revenue">—</strong></div>
+                    <div class="metric"><span>Общие затраты</span><strong id="costs">—</strong></div>
+                    <div class="metric highlight"><span>Прибыль / убыток</span><strong id="profit">—</strong></div>
+                    <div class="metric"><span>Рентабельность продаж</span><strong id="margin">—</strong></div>
+                    <div class="metric"><span>Точка безубыточности</span><strong id="break-even">—</strong></div>
+                </div>
+                <p id="status" class="status"></p>
+            </div>
+            <p id="error" class="error" hidden></p>
+        </section>
+
+        <footer>
+            <span>Экономический калькулятор · версия 1.0</span>
+            <a href="/docs" target="_blank">Открыть документацию API ↗</a>
+        </footer>
+    </main>
+    <script>
+        const form = document.getElementById("calc-form");
+        const resultContent = document.getElementById("result-content");
+        const placeholder = document.querySelector(".placeholder");
+        const errorBox = document.getElementById("error");
+
+        const money = value => new Intl.NumberFormat("ru-RU", {
+            style: "currency", currency: "RUB", maximumFractionDigits: 2
+        }).format(value);
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            errorBox.hidden = true;
+
+            const payload = {
+                unit_price: Number(document.getElementById("price").value),
+                quantity: Number(document.getElementById("quantity").value),
+                variable_cost_per_unit: Number(document.getElementById("variable").value),
+                fixed_costs: Number(document.getElementById("fixed").value)
+            };
+
+            try {
+                const response = await fetch("/api/analyze", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.detail?.[0]?.msg || "Проверьте введённые данные.");
+                }
+
+                document.getElementById("revenue").textContent = money(data.revenue);
+                document.getElementById("costs").textContent = money(data.total_costs);
+                document.getElementById("profit").textContent = money(data.profit);
+                document.getElementById("margin").textContent = data.profitability_percent + "%";
+                document.getElementById("break-even").textContent =
+                    data.break_even_possible ? data.break_even_units + " шт." : "Недостижима";
+                document.getElementById("status").textContent = "Финансовый результат: " + data.financial_result;
+
+                placeholder.hidden = true;
+                resultContent.hidden = false;
+            } catch (error) {
+                resultContent.hidden = true;
+                errorBox.textContent = "Ошибка: " + error.message;
+                errorBox.hidden = false;
+            }
+        });
+    </script>
+</body>
+</html>
